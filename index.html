@@ -1,0 +1,1391 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Iotify Tech Studio</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-main: #0b0f19;
+        --bg-card: #151b2c;
+        --bg-input: #1f273e;
+        --accent: #00f5d4;
+        --accent-hover: #00d1b5;
+        --text-muted: #8f9cae;
+        --text-light: #f8fafc;
+        --border: #2a344e;
+        --danger: #ff4a6b;
+        --shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        --warning: #ffb800;
+        --success: #05cd99;
+        --blue: #00baff;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Plus Jakarta Sans", sans-serif;
+      }
+
+      body {
+        background-color: var(--bg-main);
+        color: var(--text-light);
+        min-height: 100vh;
+        padding: 2rem 1rem;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+      }
+
+      .main-wrapper {
+        width: 100%;
+        max-width: 1250px;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+
+      @media (min-width: 992px) {
+        .main-wrapper {
+          grid-template-columns: 340px 1fr;
+        }
+      }
+
+      .sidebar {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow);
+        height: fit-content;
+      }
+
+      .sidebar h3 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        color: var(--text-light);
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 0.75rem;
+      }
+
+      .history-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        max-height: 450px;
+        overflow-y: auto;
+        padding-right: 0.25rem;
+      }
+
+      .history-item {
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        padding: 0.75rem 1rem;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .history-item:hover {
+        border-color: var(--accent);
+        background: rgba(0, 245, 212, 0.03);
+      }
+
+      .history-info {
+        flex: 1;
+        min-width: 0;
+        padding-right: 0.5rem;
+      }
+
+      .history-info h4 {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-light);
+        margin-bottom: 0.25rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .history-info span {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        display: block;
+      }
+
+      .history-info .history-cost {
+        font-size: 0.8rem;
+        color: var(--accent);
+        font-weight: 700;
+        margin-top: 0.15rem;
+      }
+
+      .history-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .status-badge {
+        font-size: 0.65rem;
+        font-weight: 700;
+        padding: 2px 6px;
+        border-radius: 4px;
+      }
+
+      .btn-delete-history {
+        background: transparent;
+        border: none;
+        color: var(--text-muted);
+        cursor: pointer;
+        font-size: 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        transition: all 0.2s ease;
+      }
+
+      .btn-delete-history:hover {
+        background: rgba(255, 74, 107, 0.1);
+        color: var(--danger);
+      }
+
+      .btn-clear-history {
+        width: 100%;
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+        padding: 0.6rem;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 1rem;
+        transition: all 0.2s ease;
+      }
+
+      .btn-clear-history:hover {
+        border-color: var(--danger);
+        color: var(--danger);
+        background: rgba(255, 74, 107, 0.02);
+      }
+
+      .container {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 2.5rem;
+        box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
+        animation: fadeIn 0.6s ease-out;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .container::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 5px;
+        background: linear-gradient(90deg, #00f5d4, #7b2cbf);
+      }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 2rem;
+      }
+
+      .brand h1 {
+        font-size: 2rem;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        background: linear-gradient(135deg, #fff, var(--text-muted));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .brand span {
+        color: var(--accent);
+        font-weight: 600;
+        font-size: 0.85rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        display: block;
+        margin-top: 0.25rem;
+      }
+
+      .header-inputs {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        flex: 1;
+        max-width: 600px;
+        min-width: 280px;
+      }
+
+      .input-group {
+        position: relative;
+        flex: 1;
+        min-width: 180px;
+      }
+
+      label {
+        display: block;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      input[type="text"],
+      input[type="number"],
+      select {
+        width: 100%;
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        color: var(--text-light);
+        padding: 0.75rem 1rem;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+      }
+
+      select {
+        appearance: none;
+        cursor: pointer;
+      }
+
+      input:focus,
+      select:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 12px rgba(0, 245, 212, 0.2);
+      }
+
+      .table-container {
+        overflow-x: auto;
+        margin-bottom: 2rem;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        min-width: 700px;
+      }
+
+      th {
+        background: rgba(31, 39, 62, 0.6);
+        padding: 1rem;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+      }
+
+      tr {
+        transition: all 0.3s ease;
+      }
+
+      tr.row-animation {
+        animation: rowIn 0.4s ease-out;
+      }
+
+      @keyframes rowIn {
+        from {
+          opacity: 0;
+          transform: translateX(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      .col-item {
+        width: 40%;
+      }
+      .col-qty {
+        width: 12%;
+      }
+      .col-price {
+        width: 23%;
+      }
+      .col-total {
+        width: 20%;
+      }
+      .col-action {
+        width: 5%;
+      }
+
+      .total-display {
+        font-weight: 700;
+        color: var(--accent);
+        font-size: 1.05rem;
+      }
+
+      .btn-delete {
+        background: transparent;
+        border: none;
+        color: var(--text-muted);
+        cursor: pointer;
+        font-size: 1.25rem;
+        transition:
+          color 0.2s ease,
+          transform 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .btn-delete:hover {
+        color: var(--danger);
+        transform: scale(1.1);
+      }
+
+      .table-actions {
+        margin-bottom: 3rem;
+      }
+
+      .btn-add {
+        background: transparent;
+        border: 2px dashed var(--border);
+        color: var(--text-muted);
+        width: 100%;
+        padding: 1rem;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+      }
+
+      .btn-add:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: rgba(0, 245, 212, 0.02);
+      }
+
+      .footer-summary {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 2rem;
+        padding-top: 1rem;
+      }
+
+      .stamp-area {
+        position: relative;
+        width: 180px;
+        height: 180px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .digital-stamp {
+        width: 150px;
+        height: 150px;
+        border: 3px double rgba(0, 245, 212, 0.85);
+        border-radius: 50%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: var(--accent);
+        font-weight: 800;
+        text-transform: uppercase;
+        position: relative;
+        transform: rotate(-12deg);
+        background: rgba(11, 15, 25, 0.6);
+        box-shadow: 0 0 15px rgba(0, 245, 212, 0.1);
+        animation: stampPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+
+      @keyframes stampPop {
+        from {
+          transform: scale(0.5) rotate(0deg);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1) rotate(-12deg);
+          opacity: 1;
+        }
+      }
+
+      .stamp-inner {
+        font-size: 0.65rem;
+        letter-spacing: 1px;
+        margin-bottom: 2px;
+      }
+
+      .stamp-title {
+        font-size: 0.95rem;
+        letter-spacing: 0.5px;
+        border-top: 1px dashed rgba(0, 245, 212, 0.5);
+        border-bottom: 1px dashed rgba(0, 245, 212, 0.5);
+        padding: 2px 4px;
+        margin: 4px 0;
+        width: 90%;
+      }
+
+      .stamp-status {
+        font-size: 0.65rem;
+        letter-spacing: 1px;
+        color: #fff;
+        background: var(--accent);
+        padding: 1px 6px;
+        border-radius: 3px;
+        font-weight: 700;
+        margin-top: 2px;
+        color: var(--bg-main);
+        transition: all 0.3s ease;
+        text-align: center;
+        max-width: 95%;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+
+      .stamp-status.dp {
+        background: var(--warning);
+        color: var(--bg-main);
+      }
+
+      .stamp-status.lunas {
+        background: var(--success);
+        color: #fff;
+      }
+
+      .stamp-status.belum {
+        background: var(--danger);
+        color: #fff;
+      }
+
+      .calculation-box {
+        background: rgba(31, 39, 62, 0.4);
+        border: 1px solid var(--border);
+        padding: 1.5rem 2rem;
+        border-radius: 16px;
+        min-width: 320px;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .calc-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+      }
+
+      .calc-row.grand-total {
+        border-top: 1px solid var(--border);
+        padding-top: 0.75rem;
+        margin-top: 0.25rem;
+        color: #fff;
+        font-weight: 800;
+        font-size: 1.5rem;
+      }
+
+      .calc-row.grand-total span {
+        font-size: 1rem;
+      }
+
+      .calc-row.balance-due {
+        color: var(--warning);
+        font-weight: 700;
+        font-size: 1.1rem;
+      }
+
+      .calc-row.balance-due.paid {
+        color: var(--success);
+      }
+
+      .calc-row.balance-due.unpaid {
+        color: var(--danger);
+      }
+
+      .action-bar {
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+        margin-top: 2.5rem;
+      }
+
+      .btn-download {
+        background: linear-gradient(135deg, var(--accent), #00d1b5);
+        color: var(--bg-main);
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        box-shadow: 0 4px 15px rgba(0, 245, 212, 0.3);
+      }
+
+      .btn-download:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 245, 212, 0.5);
+      }
+
+      .btn-save-revision {
+        background: linear-gradient(135deg, var(--blue), #0084ff);
+        color: #fff;
+        border: none;
+        padding: 1rem 1.75rem;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        box-shadow: 0 4px 15px rgba(0, 186, 255, 0.2);
+      }
+
+      .btn-save-revision:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 186, 255, 0.4);
+      }
+
+      .btn-new-project {
+        background: rgba(31, 39, 62, 0.6);
+        border: 1px solid var(--border);
+        color: var(--text-light);
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .btn-new-project:hover {
+        background: var(--bg-input);
+        border-color: var(--text-muted);
+      }
+
+      .toast-notification {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: var(--bg-card);
+        border: 1px solid var(--accent);
+        color: var(--text-light);
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        z-index: 9999;
+        transform: translateY(100px);
+        opacity: 0;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        font-weight: 600;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        pointer-events: none;
+      }
+
+      .toast-notification.show {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(11, 15, 25, 0.7);
+        backdrop-filter: blur(8px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 10000;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+      }
+
+      .modal-overlay.show {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .modal-box {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        padding: 2rem;
+        border-radius: 20px;
+        max-width: 400px;
+        width: 90%;
+        box-shadow: var(--shadow);
+        text-align: center;
+        transform: scale(0.85);
+        transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+
+      .modal-overlay.show .modal-box {
+        transform: scale(1);
+      }
+
+      .modal-icon {
+        width: 60px;
+        height: 60px;
+        background: rgba(255, 74, 107, 0.1);
+        color: var(--danger);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem auto;
+        font-size: 1.75rem;
+        font-weight: 700;
+      }
+
+      .modal-box h4 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: #fff;
+      }
+
+      .modal-box p {
+        font-size: 0.95rem;
+        color: var(--text-muted);
+        margin-bottom: 2rem;
+        line-height: 1.5;
+      }
+
+      .modal-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+      }
+
+      .btn-modal {
+        padding: 0.75rem 1.5rem;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        flex: 1;
+      }
+
+      .btn-modal-cancel {
+        background: rgba(31, 39, 62, 0.6);
+        border: 1px solid var(--border);
+        color: var(--text-light);
+      }
+
+      .btn-modal-cancel:hover {
+        background: var(--bg-input);
+      }
+
+      .btn-modal-confirm {
+        background: var(--danger);
+        border: none;
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(255, 74, 107, 0.2);
+      }
+
+      .btn-modal-confirm:hover {
+        background: #e03b5c;
+        transform: translateY(-1px);
+      }
+
+      @media print {
+        body {
+          background: #fff;
+          color: #000;
+          padding: 0;
+        }
+        .sidebar,
+        .action-bar,
+        .table-actions,
+        .btn-delete,
+        th:last-child,
+        td:last-child,
+        .modal-overlay,
+        .toast-notification {
+          display: none !important;
+        }
+        .main-wrapper {
+          grid-template-columns: 1fr;
+        }
+        .container {
+          border: none;
+          box-shadow: none;
+          padding: 0;
+          background: #fff;
+        }
+        .container::before {
+          display: none !important;
+        }
+        input[type="text"],
+        input[type="number"],
+        select {
+          background: transparent;
+          border: none;
+          color: #000;
+          padding: 0;
+        }
+        select {
+          color: #000 !important;
+        }
+        th {
+          background: #f1f5f9 !important;
+          color: #334155 !important;
+          border-bottom: 2px solid #cbd5e1;
+        }
+        td {
+          border-bottom: 1px solid #e2e8f0;
+          color: #000;
+        }
+        .calculation-box {
+          background: #f8fafc;
+          border: 1px solid #e2e8f0;
+        }
+        .calc-row {
+          color: #475569;
+        }
+        .calc-row.grand-total {
+          color: #000;
+          border-top-color: #cbd5e1;
+        }
+        .calc-row.balance-due {
+          color: #000;
+        }
+        .digital-stamp {
+          border-color: #000;
+          color: #000;
+          background: transparent;
+          box-shadow: none;
+        }
+        .stamp-status {
+          background: #000 !important;
+          color: #fff !important;
+        }
+        .total-display {
+          color: #000;
+        }
+      }
+
+      @media (max-width: 768px) {
+        header {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .header-inputs {
+          max-width: 100%;
+        }
+        .footer-summary {
+          flex-direction: column;
+          align-items: center;
+          text-align: center;
+        }
+        .calculation-box {
+          width: 100%;
+        }
+        .action-bar {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .btn-save-revision,
+        .btn-download,
+        .btn-new-project {
+          justify-content: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="main-wrapper">
+      <div class="sidebar">
+        <h3>Riwayat Project</h3>
+        <div class="history-list" id="historyList"></div>
+        <button class="btn-clear-history" onclick="confirmClearAll()">
+          Hapus Semua Riwayat
+        </button>
+      </div>
+
+      <div class="container">
+        <header>
+          <div class="brand">
+            <h1>Group IOTIFY TECH STUDIO</h1>
+            <span>Microcontroller & Software Solution</span>
+          </div>
+          <div class="header-inputs">
+            <div class="input-group">
+              <label>Nama Project / Klien</label>
+              <input
+                type="text"
+                id="projectName"
+                placeholder="Masukkan nama project..."
+              />
+            </div>
+            <div class="input-group">
+              <label>Status Pembayaran</label>
+              <select id="paymentStatus" onchange="togglePaymentStatus()">
+                <option value="LUNAS">Lunas (Full)</option>
+                <option value="DP">Uang Muka (DP)</option>
+                <option value="BELUM">Belum Bayar</option>
+              </select>
+            </div>
+          </div>
+        </header>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th class="col-item">Komponen / Jasa Kerja</th>
+                <th class="col-qty">Jumlah</th>
+                <th class="col-price">Harga Satuan</th>
+                <th class="col-total">Total</th>
+                <th class="col-action"></th>
+              </tr>
+            </thead>
+            <tbody id="invoiceItems"></tbody>
+          </table>
+        </div>
+
+        <div class="table-actions">
+          <button class="btn-add" onclick="addNewRow()">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Tambah Komponen Baru
+          </button>
+        </div>
+
+        <div class="footer-summary">
+          <div class="stamp-area">
+            <div class="digital-stamp">
+              <div class="stamp-inner">Verified By</div>
+              <div class="stamp-title">Iotify Tech</div>
+              <div id="stampBadge" class="stamp-status lunas">ACC</div>
+            </div>
+          </div>
+
+          <div class="calculation-box">
+            <div class="calc-row">
+              <span>Subtotal Komponen</span>
+              <span id="subTotalDisplay">Rp 0</span>
+            </div>
+            <div class="calc-row" id="dpInputRow" style="display: none">
+              <span>Nominal DP (Rp)</span>
+              <input
+                type="number"
+                id="dpAmountInput"
+                value="0"
+                min="0"
+                style="width: 140px; padding: 0.4rem 0.75rem; text-align: right"
+                oninput="updateCalculations(false)"
+              />
+            </div>
+            <div class="calc-row grand-total">
+              <span>Total Biaya</span>
+              <span id="grandTotalDisplay">Rp 0</span>
+            </div>
+            <div class="calc-row balance-due paid" id="balanceRow">
+              <span id="balanceLabel">Sisa Pelunasan</span>
+              <span id="balanceDisplay">Rp 0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button class="btn-new-project" onclick="resetToNew()">
+            Project Baru
+          </button>
+          <button class="btn-save-revision" onclick="triggerManualSave()">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <path
+                d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"
+              ></path>
+              <polyline points="17 21 17 13 7 13 7 21"></polyline>
+              <polyline points="7 3 7 8 15 8"></polyline>
+            </svg>
+            Simpan Revisi
+          </button>
+          <button class="btn-download" onclick="downloadInvoice()">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Cetak / Download PDF
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="deleteModal" class="modal-overlay">
+      <div class="modal-box">
+        <div class="modal-icon">!</div>
+        <h4 id="modalTitle">Hapus Project?</h4>
+        <p id="modalDescription">
+          Apakah Anda yakin ingin menghapus data project ini? Tindakan ini tidak
+          dapat dibatalkan.
+        </p>
+        <div class="modal-buttons">
+          <button class="btn-modal btn-modal-cancel" onclick="closeModal()">
+            Batal
+          </button>
+          <button id="modalConfirmBtn" class="btn-modal btn-modal-confirm">
+            Ya, Hapus
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast-notification">
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="var(--accent)"
+        stroke-width="2.5"
+      >
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+      <span id="toastMessage">Revisi Berhasil Disimpan!</span>
+    </div>
+
+    <script>
+      let currentProjectId = null;
+      let pendingDeleteId = null;
+      let isClearAllAction = false;
+
+      function formatRupiah(angka) {
+        return "Rp " + new Intl.NumberFormat("id-ID").format(angka);
+      }
+
+      window.onload = function () {
+        currentProjectId = localStorage.getItem("iotify_current_id");
+        if (!currentProjectId) {
+          currentProjectId = "proj_" + Date.now();
+          localStorage.setItem("iotify_current_id", currentProjectId);
+        }
+        loadProject(currentProjectId);
+        loadHistorySidebar();
+      };
+
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        document.getElementById("toastMessage").textContent = message;
+        toast.classList.add("show");
+        setTimeout(() => {
+          toast.classList.remove("show");
+        }, 2500);
+      }
+
+      function openModal(title, description, confirmCallback) {
+        document.getElementById("modalTitle").textContent = title;
+        document.getElementById("modalDescription").textContent = description;
+        const confirmBtn = document.getElementById("modalConfirmBtn");
+
+        confirmBtn.onclick = function () {
+          confirmCallback();
+          closeModal();
+        };
+
+        document.getElementById("deleteModal").classList.add("show");
+      }
+
+      function closeModal() {
+        document.getElementById("deleteModal").classList.remove("show");
+        pendingDeleteId = null;
+        isClearAllAction = false;
+      }
+
+      function togglePaymentStatus() {
+        const status = document.getElementById("paymentStatus").value;
+        const dpInputRow = document.getElementById("dpInputRow");
+        const stampBadge = document.getElementById("stampBadge");
+        const balanceLabel = document.getElementById("balanceLabel");
+        const balanceRow = document.getElementById("balanceRow");
+
+        if (status === "DP") {
+          dpInputRow.style.display = "flex";
+          stampBadge.textContent = "DP ACC";
+          stampBadge.className = "stamp-status dp";
+          balanceLabel.textContent = "Sisa Pelunasan";
+          balanceRow.className = "calc-row balance-due";
+        } else if (status === "BELUM") {
+          dpInputRow.style.display = "none";
+          document.getElementById("dpAmountInput").value = 0;
+          stampBadge.textContent = "BELUM BAYAR";
+          stampBadge.className = "stamp-status belum";
+          balanceLabel.textContent = "Total Tagihan";
+          balanceRow.className = "calc-row balance-due unpaid";
+        } else {
+          dpInputRow.style.display = "none";
+          document.getElementById("dpAmountInput").value = 0;
+          stampBadge.textContent = "ACC LUNAS";
+          stampBadge.className = "stamp-status lunas";
+          balanceLabel.textContent = "Status";
+          balanceRow.className = "calc-row balance-due paid";
+        }
+        updateCalculations(false);
+      }
+
+      function addNewRow(name = "", qty = 1, price = 0) {
+        const tbody = document.getElementById("invoiceItems");
+        const newRow = document.createElement("tr");
+        newRow.className = "row-animation";
+
+        newRow.innerHTML = `
+                <td><input type="text" placeholder="Nama komponen / jasa kerja..." class="item-name" value="${name}"></td>
+                <td><input type="number" value="${qty}" min="1" class="item-qty" oninput="calculateRow(this)"></td>
+                <td><input type="number" value="${price}" min="0" class="item-price" oninput="calculateRow(this)"></td>
+                <td class="total-display">${formatRupiah(qty * price)}</td>
+                <td><button class="btn-delete" onclick="deleteRow(this)">×</button></td>
+            `;
+
+        tbody.appendChild(newRow);
+        updateCalculations(false);
+      }
+
+      function calculateRow(input) {
+        const row = input.closest("tr");
+        const qty = parseFloat(row.querySelector(".item-qty").value) || 0;
+        const price = parseFloat(row.querySelector(".item-price").value) || 0;
+        const total = qty * price;
+
+        row.querySelector(".total-display").textContent = formatRupiah(total);
+        updateCalculations(false);
+      }
+
+      function updateCalculations(shouldSave = false) {
+        let subtotal = 0;
+        const rows = document.querySelectorAll("#invoiceItems tr");
+
+        rows.forEach((row) => {
+          const qty = parseFloat(row.querySelector(".item-qty").value) || 0;
+          const price = parseFloat(row.querySelector(".item-price").value) || 0;
+          subtotal += qty * price;
+        });
+
+        const status = document.getElementById("paymentStatus").value;
+        const dpAmount =
+          parseFloat(document.getElementById("dpAmountInput").value) || 0;
+
+        document.getElementById("subTotalDisplay").textContent =
+          formatRupiah(subtotal);
+        document.getElementById("grandTotalDisplay").textContent =
+          formatRupiah(subtotal);
+
+        const balanceDisplay = document.getElementById("balanceDisplay");
+        if (status === "DP") {
+          const sisa = subtotal - dpAmount;
+          balanceDisplay.textContent = formatRupiah(sisa >= 0 ? sisa : 0);
+        } else if (status === "BELUM") {
+          balanceDisplay.textContent = formatRupiah(subtotal);
+        } else {
+          balanceDisplay.textContent = "LUNAS";
+        }
+
+        if (shouldSave) {
+          executeSave(subtotal);
+        }
+      }
+
+      function deleteRow(button) {
+        const row = button.closest("tr");
+        row.style.opacity = "0";
+        row.style.transform = "translateX(20px)";
+        row.style.transition = "all 0.3s ease";
+
+        setTimeout(() => {
+          row.remove();
+          updateCalculations(false);
+        }, 300);
+      }
+
+      function triggerManualSave() {
+        updateCalculations(true);
+        showToast("Revisi Berhasil Disimpan!");
+      }
+
+      function executeSave(calculatedTotal) {
+        if (!currentProjectId) return;
+
+        const name = document.getElementById("projectName").value;
+        const status = document.getElementById("paymentStatus").value;
+        const dpAmount = document.getElementById("dpAmountInput").value;
+
+        const items = [];
+        const rows = document.querySelectorAll("#invoiceItems tr");
+        rows.forEach((row) => {
+          items.push({
+            name: row.querySelector(".item-name").value,
+            qty: row.querySelector(".item-qty").value,
+            price: row.querySelector(".item-price").value,
+          });
+        });
+
+        const projectData = {
+          id: currentProjectId,
+          name: name || "Project Tanpa Nama",
+          status: status,
+          dpAmount: dpAmount,
+          totalCost: calculatedTotal,
+          items: items,
+          date: new Date().toLocaleDateString("id-ID"),
+        };
+
+        localStorage.setItem(currentProjectId, JSON.stringify(projectData));
+
+        let historyIds =
+          JSON.parse(localStorage.getItem("iotify_history_ids")) || [];
+        if (!historyIds.includes(currentProjectId)) {
+          historyIds.push(currentProjectId);
+          localStorage.setItem(
+            "iotify_history_ids",
+            JSON.stringify(historyIds),
+          );
+        }
+        loadHistorySidebar();
+      }
+
+      function loadHistorySidebar() {
+        const historyIds =
+          JSON.parse(localStorage.getItem("iotify_history_ids")) || [];
+        const container = document.getElementById("historyList");
+        container.innerHTML = "";
+
+        historyIds.forEach((id) => {
+          const data = JSON.parse(localStorage.getItem(id));
+          if (data) {
+            const item = document.createElement("div");
+            item.className = "history-item";
+            if (id === currentProjectId) {
+              item.style.borderColor = "var(--accent)";
+              item.style.background = "rgba(0, 245, 212, 0.05)";
+            }
+
+            const costDisplay = data.totalCost
+              ? formatRupiah(data.totalCost)
+              : "Rp 0";
+            let badgeColor = "var(--success)";
+            let badgeBg = "rgba(5,205,153,0.15)";
+            let displayStatus = data.status;
+
+            if (data.status === "DP") {
+              badgeColor = "var(--warning)";
+              badgeBg = "rgba(255,184,0,0.15)";
+            } else if (data.status === "BELUM") {
+              badgeColor = "var(--danger)";
+              badgeBg = "rgba(255,74,107,0.15)";
+              displayStatus = "BELUM";
+            }
+
+            item.innerHTML = `
+                        <div class="history-info" onclick="switchProject('${id}')">
+                            <h4>${data.name}</h4>
+                            <span>${data.date}</span>
+                            <span class="history-cost">${costDisplay}</span>
+                        </div>
+                        <div class="history-actions">
+                            <span class="status-badge" style="background: ${badgeBg}; color: ${badgeColor}">${displayStatus}</span>
+                            <button class="btn-delete-history" onclick="confirmDeleteHistoryItem(event, '${id}')">×</button>
+                        </div>
+                    `;
+            container.appendChild(item);
+          }
+        });
+      }
+
+      function switchProject(id) {
+        currentProjectId = id;
+        localStorage.setItem("iotify_current_id", id);
+        loadProject(id);
+        loadHistorySidebar();
+      }
+
+      function loadProject(id) {
+        const rawData = localStorage.getItem(id);
+        const tbody = document.getElementById("invoiceItems");
+        tbody.innerHTML = "";
+
+        if (rawData) {
+          const data = JSON.parse(rawData);
+          document.getElementById("projectName").value =
+            data.name === "Project Tanpa Nama" ? "" : data.name;
+          document.getElementById("paymentStatus").value =
+            data.status || "LUNAS";
+          document.getElementById("dpAmountInput").value = data.dpAmount || 0;
+
+          if (data.items && data.items.length > 0) {
+            data.items.forEach((item) => {
+              addNewRow(item.name, item.qty, item.price);
+            });
+          } else {
+            addNewRow();
+          }
+        } else {
+          document.getElementById("projectName").value = "";
+          document.getElementById("paymentStatus").value = "LUNAS";
+          document.getElementById("dpAmountInput").value = 0;
+          addNewRow();
+        }
+        togglePaymentStatus();
+      }
+
+      function confirmDeleteHistoryItem(event, id) {
+        event.stopPropagation();
+        pendingDeleteId = id;
+
+        const data = JSON.parse(localStorage.getItem(id));
+        const name = data ? data.name : "Project";
+
+        openModal(
+          "Hapus Project?",
+          `Apakah kamu yakin ingin menghapus "${name}" dari riwayat?`,
+          executeDeleteHistoryItem,
+        );
+      }
+
+      function executeDeleteHistoryItem() {
+        if (!pendingDeleteId) return;
+
+        localStorage.removeItem(pendingDeleteId);
+
+        let historyIds =
+          JSON.parse(localStorage.getItem("iotify_history_ids")) || [];
+        historyIds = historyIds.filter((histId) => histId !== pendingDeleteId);
+        localStorage.setItem("iotify_history_ids", JSON.stringify(historyIds));
+
+        if (currentProjectId === pendingDeleteId) {
+          if (historyIds.length > 0) {
+            currentProjectId = historyIds[historyIds.length - 1];
+            localStorage.setItem("iotify_current_id", currentProjectId);
+          } else {
+            currentProjectId = "proj_" + Date.now();
+            localStorage.setItem("iotify_current_id", currentProjectId);
+          }
+          loadProject(currentProjectId);
+        }
+
+        loadHistorySidebar();
+        showToast("Project Berhasil Dihapus!");
+      }
+
+      function confirmClearAll() {
+        openModal(
+          "Kosongkan Semua Riwayat?",
+          "Semua data invoice yang tersimpan di browser ini akan dihapus permanen. Kamu yakin?",
+          executeClearAllHistory,
+        );
+      }
+
+      function executeClearAllHistory() {
+        const historyIds =
+          JSON.parse(localStorage.getItem("iotify_history_ids")) || [];
+        historyIds.forEach((id) => localStorage.removeItem(id));
+        localStorage.removeItem("iotify_history_ids");
+        localStorage.removeItem("iotify_current_id");
+
+        resetToNew();
+        showToast("Semua Riwayat Dibersihkan!");
+      }
+
+      function resetToNew() {
+        currentProjectId = "proj_" + Date.now();
+        localStorage.setItem("iotify_current_id", currentProjectId);
+        loadProject(currentProjectId);
+        loadHistorySidebar();
+      }
+
+      function downloadInvoice() {
+        window.print();
+      }
+    </script>
+  </body>
+</html>
